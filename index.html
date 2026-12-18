@@ -25,6 +25,12 @@
   #fuellung { width: 0; height: 100%; background: #ff3fa8; }
   .startet #balken { animation: puls 1s ease-in-out infinite alternate; }
   @keyframes puls { to { opacity: .35; } }
+  /* Ring beim Szenenwechsel: wird erst nach 0,2 s sichtbar und dreht sich auch, während das Spiel rechnet */
+  #wechsel { position: fixed; inset: 0; z-index: 1; display: none; align-items: center; justify-content: center; background: #080a18; opacity: 0; will-change: opacity; }
+  #wechsel.an { display: flex; animation: ein .15s .2s linear forwards; }
+  #wechsel i { width: 64px; height: 64px; box-sizing: border-box; border: 7px solid rgba(53,224,255,.25); border-top-color: #ff3fa8; border-radius: 50%; will-change: transform; animation: rund .8s linear infinite; }
+  @keyframes ein { to { opacity: 1; } }
+  @keyframes rund { to { transform: rotate(360deg); } }
   [hidden] { display: none !important; }
   /* neben der Rennzeit, damit nichts verdeckt wird */
   #vollbild { position: fixed; z-index: 2; top: calc(6px + env(safe-area-inset-top, 0px)); right: calc(var(--rechts) + 33vmin); width: 44px; height: 44px; padding: 10px;
@@ -41,8 +47,49 @@
 <canvas id="spiel" tabindex="-1"></canvas>
 <button id="vollbild" type="button" aria-label="Vollbild" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
 <div id="hinweis" hidden><span>Für Vollbild: Teilen &gt; Zum Home-Bildschirm.<br>Dann das Spiel über das neue Symbol starten.</span><button type="button">OK</button></div>
+<div id="wechsel"><i></i></div>
 <div id="laden"><div id="text">Lädt ...</div><div id="balken"><div id="fuellung"></div></div></div>
-<script src="Build/Web.loader.js?v=202612171330"></script>
+<script>
+  // ---------- Dateien selbst holen (17.12.2026, schneller als der Unity-Weg) ----------
+  // GitHub liefert die gepackten Dateien ohne Hinweis "gepackt" aus. Unity packt sie dann mit einem langsamen Skript aus und übersetzt das Programm
+  // erst, wenn alles da ist. Hier packt der Browser selbst aus und übersetzt schon während des Herunterladens.
+  // Außerdem bleiben die Dateien dieser Version auf dem Gerät: beim nächsten Besuch wird nichts mehr heruntergeladen.
+  const stand = "202612171352", datei = { daten: "Build/Web.data.unityweb?v=" + stand, rahmen: "Build/Web.framework.js.unityweb?v=" + stand, code: "Build/Web.wasm.unityweb?v=" + stand };
+  let einfach = typeof DecompressionStream !== "function" || typeof TransformStream !== "function" || !WebAssembly.compileStreaming;
+  try { if (sessionStorage.getItem("ladenEinfach") === stand) einfach = true; } catch (f) { /* privates Surfen */ }
+  let bytes = 0, gesamt = 0, gefragt = 0, zeigen = () => {};
+  async function holen(url) {
+    let lager = null, antwort = null;
+    try { lager = await caches.open("bario-" + stand); antwort = await lager.match(url); } catch (f) { /* ohne Lager geht es auch */ }
+    if (!antwort) {
+      antwort = await fetchEcht(url);
+      if (!antwort.ok) throw new Error(url + ": " + antwort.status);
+      if (lager) lager.put(url, antwort.clone()).catch(() => {});
+    }
+    gesamt += +antwort.headers.get("Content-Length") || 0; gefragt++;
+    const zaehlen = new TransformStream({ transform(stueck, weiter) { bytes += stueck.length; if (gefragt === 3) zeigen(Math.min(1, bytes / gesamt)); weiter.enqueue(stueck); } });
+    return antwort.body.pipeThrough(zaehlen).pipeThrough(new DecompressionStream("gzip"));
+  }
+  const fetchEcht = window.fetch.bind(window), fertig = {};
+  if (!einfach) {
+    fertig.code = holen(datei.code).then(s => WebAssembly.compileStreaming(new Response(s, { headers: { "Content-Type": "application/wasm" } })));
+    fertig.daten = holen(datei.daten).then(s => new Response(s).arrayBuffer());
+    fertig.rahmen = holen(datei.rahmen).then(s => new Response(s).arrayBuffer());
+    // geht etwas schief: einmal neu laden und den normalen Unity-Weg nehmen
+    Promise.all(Object.values(fertig)).then(() => {
+      caches.keys().then(namen => namen.forEach(n => { if ((n.startsWith("bario-") && n !== "bario-" + stand) || n === "UnityCache_" + "DefaultCompany" + "_" + "Bario Bart Online") caches.delete(n); })).catch(() => {});
+    }, f => { console.warn("Schnelles Laden ging nicht:", f); try { sessionStorage.setItem("ladenEinfach", stand); location.reload(); } catch (g) { /* Meldung kommt unten */ } });
+    window.fetch = (was, wie) => {
+      const url = typeof was === "string" ? was : was.url || "" + was;
+      if (url.endsWith(datei.daten)) return fertig.daten.then(b => new Response(b));
+      if (url.endsWith(datei.rahmen)) return fertig.rahmen.then(b => new Response(b));
+      if (url.endsWith(datei.code)) return Promise.resolve(new Response(new Uint8Array(8)));   // das Programm kommt fertig übersetzt über instantiateWasm
+      return fetchEcht(was, wie);
+    };
+  }
+  window.ladeBild = an => document.getElementById("wechsel").classList.toggle("an", an);
+</script>
+<script src="Build/Web.loader.js?v=202612171352"></script>
 <script>
   const leinwand = document.getElementById("spiel"), laden = document.getElementById("laden"), text = document.getElementById("text");
   const iphone = /iPhone|iPod/i.test(navigator.userAgent);
@@ -82,21 +129,30 @@
   }
 
   // ---------- Spiel laden ----------
+  function prozentZeigen(anteil) {
+    const prozent = Math.min(100, Math.round(anteil * 100)), startet = anteil >= 1;
+    document.getElementById("fuellung").style.width = prozent + "%";
+    laden.classList.toggle("startet", startet);
+    text.textContent = startet ? "Wird gestartet ..." : "Lädt ... " + prozent + " %";
+  }
+  if (!einfach) zeigen = prozentZeigen;
+  const schnell = einfach ? {} : {
+    cacheControl: () => "no-store",
+    instantiateWasm: (teile, weiter) => { fertig.code.then(p => WebAssembly.instantiate(p, teile).then(i => weiter(i, p))); return {}; }
+  };
   createUnityInstance(leinwand, {
-    dataUrl: "Build/Web.data.unityweb?v=202612171330",
-    frameworkUrl: "Build/Web.framework.js.unityweb?v=202612171330",
-    codeUrl: "Build/Web.wasm.unityweb?v=202612171330",
+    ...schnell,
+    dataUrl: datei.daten,
+    frameworkUrl: datei.rahmen,
+    codeUrl: datei.code,
     streamingAssetsUrl: "StreamingAssets",
     companyName: "DefaultCompany",
     productName: "Bario Bart Online",
     productVersion: "0.1.0",
     devicePixelRatio: Math.min(window.devicePixelRatio || 1, handy ? 2 : 1.5)
   }, p => {
-    // Unity meldet 0 bis 0,9 fürs Herunterladen, danach wird das Spiel gestartet
-    const prozent = Math.min(100, Math.round(p / 0.9 * 100)), startet = p >= 0.9;
-    document.getElementById("fuellung").style.width = prozent + "%";
-    laden.classList.toggle("startet", startet);
-    text.textContent = startet ? "Wird gestartet ..." : "Lädt ... " + prozent + " %";
+    // Unity meldet 0 bis 0,9 fürs Herunterladen, danach wird das Spiel gestartet (beim schnellen Weg zählen wir selbst)
+    if (einfach) prozentZeigen(p / 0.9);
   })
   .then(spielLaeuft)
   .catch(f => { text.textContent = "Das Spiel konnte nicht starten: " + f; });
