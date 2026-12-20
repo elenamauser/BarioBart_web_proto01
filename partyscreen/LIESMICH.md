@@ -8,7 +8,7 @@ Eigenständiger Ordner: Das Unity-Spiel in `kart-web` wird dadurch nicht veränd
    (Taste **F** = Vollbild)
 2. Handys scannen den QR-Code (oder öffnen `…/partyscreen/controller.html` und tippen den 4-Buchstaben-Code ein).
 3. Auf dem Handy Namen und Figur wählen, dann „ALLE BEREIT – LOS!“ (oder am Laptop **Enter**).
-4. Bis zu 4 Spieler, freie Plätze fahren Bots. 3 Runden.
+4. Bis zu 4 Spieler, freie Plätze fahren Bots. 2 Runden (mit Taste T änderbar).
 
 ## Handy-Steuerung
 - ◀ ▶ lenken (Finger darf rüberrutschen), oder „Lenken durch Neigen“
@@ -21,6 +21,7 @@ Eigenständiger Ordner: Das Unity-Spiel in `kart-web` wird dadurch nicht veränd
 - F Vollbild · P Pause · M Ton · T Regler (auch Rundenzahl)
 
 ## Technik
-- Grafik: Three.js (in `lib/`), Strecke und Fahrphysik aus dem Browser-Prototyp `kart-game`
+- Grafik: Three.js (in `lib/`), Fahrphysik aus dem Browser-Prototyp `kart-game`
+- Strecke: „Wohnzimmer“, Verlauf, Höhen, Sprünge, Glider und Möbel übernommen aus `WohnzimmerTrack.cs` (Unity), vereinfacht
 - Verbindung Handy → Partyscreen: WebRTC über PeerJS. Der kostenlose öffentliche PeerJS-Server vermittelt nur den Verbindungsaufbau, danach gehen die Eingaben direkt vom Handy zum Laptop. Kein eigenes Konto, kein eigener Schlüssel.
 - Lokal zum Testen: `?peer=localhost:9000` mit eigenem PeerJS-Server.
