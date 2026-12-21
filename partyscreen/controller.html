@@ -78,21 +78,21 @@
   @media (orientation: portrait) { body.playing #rotate { display: grid; } }
   #flash { position: fixed; inset: 0; background: #ff4b4b; opacity: 0; pointer-events: none; transition: opacity .3s; }
   /* ===== Neon-Look wie im Unity-Spiel ===== */
-  @font-face { font-family: AmmerGraffiti; src: url(fonts/AmmerGraffitiGlatt-Regular.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Graffiti; src: url(fonts/AmmerGraffitiGlatt-Regular.woff2) format('woff2'); font-display: swap; }
   html, body { background: #0a0b26; }
-  .big { font-family: AmmerGraffiti, "Arial Black", sans-serif; font-style: normal; font-weight: 400; -webkit-text-stroke: 2px #1d3fd6; text-shadow: 3px 3px 0 #1d3fd6; color: #fff; }
+  .big { font-family: Graffiti, "Arial Black", sans-serif; font-style: normal; font-weight: 400; -webkit-text-stroke: 2px #1d3fd6; text-shadow: 3px 3px 0 #1d3fd6; color: #fff; }
   .lobbytop h1 { color: #fff; text-shadow: 3px 3px 0 #ff3ea5; }
-  .btn { font-family: AmmerGraffiti, "Arial Black", sans-serif; font-style: normal; font-size: 24px; color: #fff; background: #ff3ea5; border: 4px solid #ffd23a;
+  .btn { font-family: Graffiti, "Arial Black", sans-serif; font-style: normal; font-size: 24px; color: #fff; background: #ff3ea5; border: 4px solid #ffd23a;
          box-shadow: 0 0 16px rgba(255,62,165,.55); -webkit-text-stroke: 1.5px #0d1030; paint-order: stroke fill; text-shadow: 2px 2px 0 #5ff3ff; }
   .btn:active { transform: translateY(2px); box-shadow: 0 0 6px rgba(255,62,165,.55); }
   .btn.alt { background: #0d1030; border-color: #5ff3ff; box-shadow: 0 0 12px rgba(95,243,255,.4); }
-  input.txt { border: 3px solid #5ff3ff; background: #0d1030; color: #fff; font-family: AmmerGraffiti, sans-serif; }
+  input.txt { border: 3px solid #5ff3ff; background: #0d1030; color: #fff; font-family: Graffiti, sans-serif; }
   .racer { border: 3px solid #3a4290; background: rgba(29,63,214,.15); }
   .racer.sel { border-color: #ffd23a; background: #ff3ea5; color: #fff; box-shadow: 0 0 14px rgba(255,62,165,.6); }
-  .racer .n { font-family: AmmerGraffiti, sans-serif; font-weight: 400; font-size: 15px; }
+  .racer .n { font-family: Graffiti, sans-serif; font-weight: 400; font-size: 15px; }
   .opt { background: #141a4a; border: 2px solid #3a4290; }
   .key { background: #0d1030 !important; color: #fff; border: 4px solid #5ff3ff; box-shadow: 0 0 14px rgba(95,243,255,.45), inset 0 0 14px rgba(95,243,255,.15);
-         font-family: AmmerGraffiti, "Arial Black", sans-serif; font-style: normal; }
+         font-family: Graffiti, "Arial Black", sans-serif; font-style: normal; }
   .key.on { transform: translateY(3px); filter: none; background: #1d3fd6 !important; box-shadow: 0 0 26px rgba(95,243,255,.9); }
   #k-drift { border-color: #ff3ea5; box-shadow: 0 0 14px rgba(255,62,165,.5), inset 0 0 14px rgba(255,62,165,.18); }
   #k-drift.on { background: #ff3ea5 !important; }
@@ -100,14 +100,14 @@
   #k-gas { border-color: #5dff9a; }
   #tiltinfo { border-color: #5ff3ff; color: #a9b3ff; }
   #tiltdot { background: #ff3ea5; }
-  #me .nm { font-family: AmmerGraffiti, sans-serif; font-weight: 400; font-size: 24px; }
+  #me .nm { font-family: Graffiti, sans-serif; font-weight: 400; font-size: 24px; }
 </style>
 </head>
 <body>
 
 <!-- Verbinden / Code eingeben -->
 <div id="connect" class="screen center">
-  <div class="big" style="font-size:38px">AMMER KART</div>
+  <div class="big" style="font-size:38px">KART</div>
   <div id="connmsg" class="muted">Verbinde mit dem Partyscreen …</div>
   <div id="codebox" class="hidden" style="display:flex;flex-direction:column;gap:10px;align-items:center;width:100%">
     <div class="muted">Raum-Code vom Bildschirm eingeben</div>
@@ -181,7 +181,7 @@ const RACERS = [
   { name: 'Eule Ulla', emoji: '🦉', cls: 'leicht' }, { name: 'Biber Bruno', emoji: '🦫', cls: 'schwer' },
   { name: 'Igel Ida', emoji: '🦔', cls: 'leicht' }, { name: 'Kuh Klara', emoji: '🐄', cls: 'schwer' },
 ];
-const PEER_PREFIX = 'ammerkart-party-';
+const PEER_PREFIX = 'kart-party-';
 const $ = id => document.getElementById(id);
 const P = new URLSearchParams(location.search);
 let code = (P.get('raum') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);

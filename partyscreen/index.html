@@ -110,16 +110,16 @@
   #tuner label span { float: right; font-weight: 400; }
   #tuner input { width: 100%; }
   /* ===== Neon-Look wie im Unity-Spiel ===== */
-  @font-face { font-family: AmmerGraffiti; src: url(fonts/AmmerGraffitiGlatt-Regular.woff2) format('woff2'); font-display: swap; }
+  @font-face { font-family: Graffiti; src: url(fonts/AmmerGraffitiGlatt-Regular.woff2) format('woff2'); font-display: swap; }
   html, body { background: #0a0b26; }
-  .big { font-family: AmmerGraffiti, "Arial Black", sans-serif; font-style: normal; font-weight: 400; letter-spacing: .02em;
+  .big { font-family: Graffiti, "Arial Black", sans-serif; font-style: normal; font-weight: 400; letter-spacing: .02em;
          -webkit-text-stroke: 3px #1d3fd6; paint-order: stroke fill; text-shadow: 3px 4px 0 #1d3fd6; color: #fff; }
   .panel { background: radial-gradient(ellipse at center, rgba(10,11,38,.25), rgba(10,11,38,.75)); }
   .card { background: rgba(13,16,48,.92); border: 3px solid #5ff3ff; border-radius: 22px; color: #e8ecff;
           box-shadow: 0 0 24px rgba(95,243,255,.45), inset 0 0 18px rgba(95,243,255,.12); }
   .title { color: #fff; -webkit-text-stroke: 3px #1d3fd6; text-shadow: 5px 5px 0 #ff3ea5; }
   .subtitle { color: #a9b3ff; }
-  button.go { font-family: AmmerGraffiti, "Arial Black", sans-serif; font-style: normal; font-size: 30px; letter-spacing: .03em; color: #fff;
+  button.go { font-family: Graffiti, "Arial Black", sans-serif; font-style: normal; font-size: 30px; letter-spacing: .03em; color: #fff;
               background: #ff3ea5; border: 4px solid #ffd23a; border-radius: 14px; box-shadow: 0 0 18px rgba(255,62,165,.6);
               -webkit-text-stroke: 2px #0d1030; paint-order: stroke fill; text-shadow: 3px 3px 0 #5ff3ff; }
   button.go:active { transform: translateY(2px); box-shadow: 0 0 8px rgba(255,62,165,.6); }
@@ -130,20 +130,20 @@
   #kbBtn { font-size: 18px; padding: 8px 14px; }
   #qr { padding: 0; border: 4px solid #5ff3ff; box-shadow: 0 0 18px rgba(95,243,255,.5); }
   .code { color: #e8ecff; }
-  .code b { font-family: AmmerGraffiti, "Arial Black", sans-serif; color: #fff; -webkit-text-stroke: 3px #1d3fd6; text-shadow: 4px 4px 0 #ff3ea5; letter-spacing: 8px; }
+  .code b { font-family: Graffiti, "Arial Black", sans-serif; color: #fff; -webkit-text-stroke: 3px #1d3fd6; text-shadow: 4px 4px 0 #ff3ea5; letter-spacing: 8px; }
   #joinurl { color: #8d96c8; }
   #netstate { color: #a9b3ff; } #netstate.ok { color: #5dff9a; } #netstate.err { color: #ff7a9a; }
   .slot { border: 3px dashed #3a4290; color: #6d76b8; background: rgba(10,11,38,.5); }
   .slot.full { border: 3px solid #5ff3ff; background: rgba(29,63,214,.18); color: #fff; box-shadow: 0 0 12px rgba(95,243,255,.35); }
-  .slot .n { font-family: AmmerGraffiti, sans-serif; font-size: 26px; }
+  .slot .n { font-family: Graffiti, sans-serif; font-size: 26px; }
   .slot .s { color: #a9b3ff; }
   .hint { color: #8d96c8; }
   kbd { background: #0d1030; color: #fff; border-color: #5ff3ff; }
   table.res { color: #e8ecff; }
   table.res td { border-bottom: 2px solid rgba(95,243,255,.18); }
   table.res tr.me td { background: rgba(255,62,165,.22); }
-  table.res td.pl { font-family: AmmerGraffiti, sans-serif; font-style: normal; font-size: 24px; }
-  .tag { background: #0d1030; border: 3px solid #5ff3ff; color: #fff; font-family: AmmerGraffiti, sans-serif; font-weight: 400; font-size: 20px; box-shadow: 0 0 10px rgba(95,243,255,.5); }
+  table.res td.pl { font-family: Graffiti, sans-serif; font-style: normal; font-size: 24px; }
+  .tag { background: #0d1030; border: 3px solid #5ff3ff; color: #fff; font-family: Graffiti, sans-serif; font-weight: 400; font-size: 20px; box-shadow: 0 0 10px rgba(95,243,255,.5); }
   .tag .dot { border-color: #fff; }
   .itemslot { background: radial-gradient(circle at 50% 40%, #1c2260, #0d1030); border: 4px solid #fff; box-shadow: 0 0 14px rgba(95,243,255,.6); }
   .place { font-size: 100px; color: #dfe8ff; -webkit-text-stroke: 4px #1d3fd6; }
@@ -168,7 +168,7 @@
 <div id="menu" class="panel">
   <div class="card lobby">
     <div class="lobbyhead">
-      <h1 class="title big">AMMER KART · PARTY</h1>
+      <h1 class="title big">KART · PARTY</h1>
       <div class="subtitle">Handy scannen, Figur wählen, losfahren · bis zu 4 Spieler · 3 Runden · freie Plätze fahren Bots</div>
     </div>
     <div class="lobbyrow">
@@ -419,13 +419,13 @@ const bannerTex = canvasTex(1024, 128, (g, w, h) => {}, null);
 function drawBanner() {
   const c = bannerTex.image, g = c.getContext('2d'), w = c.width, h = c.height;
   g.fillStyle = '#0d1030'; g.fillRect(0, 0, w, h); g.fillStyle = '#5ff3ff'; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8);
-  g.font = '88px AmmerGraffiti, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#ff3ea5'; g.fillText('AMMER KART', w / 2 + 6, h / 2 + 8);
-  g.fillStyle = '#ffffff'; g.fillText('AMMER KART', w / 2, h / 2 + 2);
+  g.font = '88px Graffiti, "Arial Black", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ff3ea5'; g.fillText('KART', w / 2 + 6, h / 2 + 8);
+  g.fillStyle = '#ffffff'; g.fillText('KART', w / 2, h / 2 + 2);
   bannerTex.needsUpdate = true;
 }
 drawBanner();
-document.fonts && document.fonts.load('88px AmmerGraffiti').then(drawBanner).catch(() => {});
+document.fonts && document.fonts.load('88px Graffiti').then(drawBanner).catch(() => {});
 {
   const checker = canvasTex(160, 20, (g, w, h) => { for (let x = 0; x < 16; x++) for (let y = 0; y < 2; y++) { g.fillStyle = (x + y) % 2 ? '#ff3ea5' : '#fff'; g.fillRect(x * 10, y * 10, 10, 10); } });
   const line = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, 2.5), new THREE.MeshBasicMaterial({ map: checker }));
@@ -884,7 +884,7 @@ function aiInput(k, dt) {
 const $ = id => document.getElementById(id);
 const PARAMS = new URLSearchParams(location.search);
 const MAXP = 4;
-const PEER_PREFIX = 'ammerkart-party-';
+const PEER_PREFIX = 'kart-party-';
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // ohne I und O (Verwechslung mit 1 und 0)
 
 let state = 'menu', cd = 0, raceTime = 0, paused = false, bannerT = 0, finalLapShown = false;
