@@ -54,7 +54,7 @@
   // GitHub liefert die gepackten Dateien ohne Hinweis "gepackt" aus. Unity packt sie dann mit einem langsamen Skript aus und übersetzt das Programm
   // erst, wenn alles da ist. Hier packt der Browser selbst aus und übersetzt schon während des Herunterladens.
   // Außerdem bleiben die Dateien dieser Version auf dem Gerät: beim nächsten Besuch wird nichts mehr heruntergeladen.
-  const stand = "202612171352", datei = { daten: "Build/Web.data.unityweb?v=" + stand, rahmen: "Build/Web.framework.js.unityweb?v=" + stand, code: "Build/Web.wasm.unityweb?v=" + stand };
+  const stand = "202612210723", datei = { daten: "Build/Web.data.unityweb?v=" + stand, rahmen: "Build/Web.framework.js.unityweb?v=" + stand, code: "Build/Web.wasm.unityweb?v=" + stand };
   let einfach = typeof DecompressionStream !== "function" || typeof TransformStream !== "function" || !WebAssembly.compileStreaming;
   try { if (sessionStorage.getItem("ladenEinfach") === stand) einfach = true; } catch (f) { /* privates Surfen */ }
   let bytes = 0, gesamt = 0, gefragt = 0, zeigen = () => {};
@@ -89,7 +89,7 @@
   }
   window.ladeBild = an => document.getElementById("wechsel").classList.toggle("an", an);
 </script>
-<script src="Build/Web.loader.js?v=202612171352"></script>
+<script src="Build/Web.loader.js?v=202612210723"></script>
 <script>
   const leinwand = document.getElementById("spiel"), laden = document.getElementById("laden"), text = document.getElementById("text");
   const iphone = /iPhone|iPod/i.test(navigator.userAgent);
