@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0b26">
+<title>Bariobart Controller</title>
+<style>
+  @font-face { font-family: Graffiti; src: url(AmmerGraffitiGlatt-Regular.woff2) format('woff2'); font-display: swap; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0b26; color: #fff; overscroll-behavior: none; touch-action: none;
+               font-family: Graffiti, "Arial Black", sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .weg { display: none !important; }
+  .seite { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
+           padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+  .gross { font-size: 40px; text-shadow: 3px 3px 0 #1d3fd6; }
+  .grau { color: #a9b3ff; font-size: 18px; }
+  input { font: inherit; font-size: 24px; padding: 9px 12px; border-radius: 14px; border: 3px solid #5ff3ff; background: #0d1030; color: #fff; text-align: center; width: 220px;
+          touch-action: manipulation; user-select: text; -webkit-user-select: text; outline: none; }
+  button { font: inherit; font-size: 28px; color: #fff; background: #0d1030; border: 4px solid #5ff3ff; border-radius: 16px; padding: 12px 30px; touch-action: manipulation; }
+  button.an { background: #ff3ea5; border-color: #ffd23a; box-shadow: 0 0 16px rgba(255,62,165,.55); }
+  button.klein { font-size: 18px; padding: 8px 14px; border-width: 3px; }
+  button.klein.an { background: #1d3fd6; border-color: #5ff3ff; box-shadow: none; }
+
+  /* Figur wählen */
+  #waehlen { justify-content: space-between; gap: 10px; }
+  #figuren { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 640px; }
+  .figur { border: 3px solid #3a4290; border-radius: 14px; background: rgba(29,63,214,.15); padding: 4px 2px; font-size: 13px; touch-action: manipulation; }
+  .figur img { display: block; width: 100%; max-height: 21vh; object-fit: contain; pointer-events: none; }
+  .figur.meine { border-color: #ffd23a; background: #ff3ea5; box-shadow: 0 0 14px rgba(255,62,165,.6); }
+  .figur.belegt { opacity: .25; }
+  @media (orientation: landscape) and (max-height: 500px) { #figuren { grid-template-columns: repeat(8, 1fr); max-width: none; } .figur img { max-height: 34vh; } }
+  .reihe { display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+
+  /* Tasten. Im Hochformat wird das ganze Feld um 90 Grad gedreht, so geht es auch mit Drehsperre */
+  #pad { position: fixed; left: 0; top: 0; display: flex; flex-direction: column; transform-origin: 0 0; padding: 10px 14px 14px; gap: 10px; }
+  #leiste { display: flex; align-items: center; gap: 12px; font-size: 24px; height: 46px; flex: none; border-radius: 12px; padding: 0 14px; }
+  #leiste img { height: 46px; }
+  #leiste .rechts { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  #platz { font-size: 36px; color: #ffd23a; }
+  #tasten { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .taste { border-radius: 22px; border: 4px solid #5ff3ff; background: #0d1030; display: grid; place-items: center; font-size: 34px; min-height: 0; min-width: 0;
+           box-shadow: 0 0 14px rgba(95,243,255,.4), inset 0 0 14px rgba(95,243,255,.15); }
+  .taste.an { background: #1d3fd6; box-shadow: 0 0 26px rgba(95,243,255,.9); }
+  .taste svg { width: 45%; max-height: 40%; fill: #fff; }
+  #t-links { grid-area: 1 / 1 / 3 / 2; } #t-rechts { grid-area: 1 / 2 / 3 / 3; }
+  #neigen { grid-area: 1 / 1 / 3 / 3; display: grid; place-items: center; border: 4px dashed #3a4290; border-radius: 22px; }
+  #balken { width: 80%; height: 16px; border-radius: 8px; background: #26305a; position: relative; }
+  #punkt { position: absolute; top: -8px; left: 50%; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #ff3ea5; }
+  #t-drift { grid-area: 1 / 3 / 3 / 4; border-color: #ff3ea5; } #t-drift.an { background: #ff3ea5; }
+  #t-item { grid-area: 1 / 4 / 2 / 5; border-color: #ffd23a; } #t-item.an { background: #b88a00; }
+  #t-item.dreht span { animation: wackeln .12s infinite alternate; }
+  #t-item.voll span { font-size: 54px; line-height: 1; }
+  #t-stop { grid-area: 2 / 4 / 3 / 5; font-size: 26px; }
+  @keyframes wackeln { from { transform: rotate(-9deg) } to { transform: scale(1.12) rotate(9deg) } }
+  #ansage { position: absolute; inset: 0; display: grid; place-items: center; font-size: 70px; text-shadow: 4px 4px 0 #1d3fd6; pointer-events: none; background: rgba(10,11,38,.55); }
+  #blitz { position: fixed; inset: 0; background: #ff4b4b; opacity: 0; pointer-events: none; transition: opacity .3s; }
+</style>
+</head>
+<body>
+
+<div id="verbinden" class="seite">
+  <div class="gross">PARTYSCREEN</div>
+  <div id="meldung" class="grau"></div>
+  <div id="codefeld" class="reihe weg"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CODE"><button id="codeok" class="an">LOS</button></div>
+</div>
+
+<div id="waehlen" class="seite weg">
+  <input id="name" maxlength="10" autocomplete="off" placeholder="DEIN NAME">
+  <div id="figuren"></div>
+  <div class="reihe"><button id="neigenan" class="klein">NEIGEN</button><button id="bereit">BEREIT</button></div>
+</div>
+
+<div id="pad" class="weg">
+  <div id="leiste"><img id="ich" alt=""><span id="ichname"></span><span class="rechts"><span id="runde"></span><span id="platz"></span></span></div>
+  <div id="tasten">
+    <div class="taste" id="t-links" data-t="links"><svg viewBox="0 0 10 10"><path d="M9 0v10L0 5z"/></svg></div>
+    <div class="taste" id="t-rechts" data-t="rechts"><svg viewBox="0 0 10 10"><path d="M1 0v10l9-5z"/></svg></div>
+    <div id="neigen" class="weg"><div id="balken"><div id="punkt"></div></div></div>
+    <div class="taste" id="t-drift" data-t="drift">DRIFT</div>
+    <div class="taste" id="t-item" data-t="item"><span>ITEM</span></div>
+    <div class="taste" id="t-stop" data-t="stop">STOP</div>
+  </div>
+  <div id="ansage" class="weg"></div>
+</div>
+
+<div id="ergebnis" class="seite weg">
+  <div id="endplatz" class="gross" style="font-size:70px"></div>
+  <button id="nochmal">NOCHMAL</button>
+</div>
+
+<div id="blitz"></div>
+
+<script>document.write('<script src="peerjs.min.js' + location.search.replace(/[?&]raum=[^&]*/, '') + '"><\/script>');</script>
+<script>
+"use strict";
+const VERSION = 1, VORNE = 'bariobart-party-';        // müssen zu Party.cs und host.js passen
+const ITEMS = ['', '🍫', '🥜', '💩', '🌲', '⛈️'];      // Reihenfolge wie ItemType: Riegel, TrailMix, Kuhfladen, Zapfen, Wolke
+const $ = id => document.getElementById(id);
+const merken = (k, v) => { try { localStorage.setItem('bario_' + k, v); } catch (f) { /* privates Fenster */ } };
+const gemerkt = k => { try { return localStorage.getItem('bario_' + k) || ''; } catch (f) { return ''; } };
+const zittern = p => { if (navigator.vibrate) navigator.vibrate(p); };
+
+let raum = (new URLSearchParams(location.search).get('raum') || '').replace(/\D/g, '').slice(0, 4);
+let cid = gemerkt('cid'); if (!cid) { cid = 'h' + Math.random().toString(36).slice(2, 12); merken('cid', cid); }
+let name = gemerkt('name'), wunsch = gemerkt('figur') || '-1', figuren = [], stand = null;
+$('name').value = name;
+
+function zeige(id) { for (const s of ['verbinden', 'waehlen', 'pad', 'ergebnis']) $(s).classList.toggle('weg', s !== id); if (id !== 'pad') loslassen(); }
+function melde(t) { $('meldung').textContent = t; }
+
+/* ---------- Verbindung ---------- */
+let peer = null, leitung = null, uhr = 0, frist = 0, versuch = 0, zuletzt = 0;
+const sende = t => { if (leitung && leitung.open) try { leitung.send(t); } catch (f) { /* gleich neu verbunden */ } };
+const hallo = () => sende(['hallo', VERSION, cid, name, wunsch].join('|'));
+
+function verbinden() {
+  clearTimeout(uhr); clearTimeout(frist);
+  if (leitung) { const l = leitung; leitung = null; try { l.close(); } catch (f) { /* schon zu */ } }
+  if (raum.length !== 4) { zeige('verbinden'); melde(''); $('codefeld').classList.remove('weg'); return; }
+  if (typeof Peer === 'undefined') { melde('KEIN INTERNET'); uhr = setTimeout(() => location.reload(), 4000); return; }
+  if (!stand) { zeige('verbinden'); if (!versuch) melde('VERBINDE …'); }
+  frist = setTimeout(() => nochmal('KEINE VERBINDUNG'), 12000);        // manche WLANs lassen Geräte nicht miteinander reden
+  const los = () => {
+    const l = leitung = peer.connect(VORNE + raum, { reliable: true });
+    l.on('open', () => { if (l !== leitung) return; clearTimeout(frist); versuch = 0; zuletzt = Date.now(); $('codefeld').classList.add('weg'); hallo(); });
+    l.on('data', t => { if (l === leitung) empfange(t); });
+    const weg = () => { if (l === leitung) { leitung = null; nochmal('VERBINDE NEU …'); } };
+    l.on('close', weg); l.on('error', weg);
+  };
+  if (peer && peer.open) { los(); return; }
+  if (peer) try { peer.destroy(); } catch (f) { /* schon weg */ }
+  const p = peer = new Peer({ debug: 1 });
+  p.on('open', () => { if (p === peer && !leitung) los(); });
+  p.on('error', f => {
+    if (p !== peer) return;
+    if (f.type === 'peer-unavailable') { $('codefeld').classList.remove('weg'); $('code').value = raum; nochmal('RAUM ' + raum + ' NICHT GEFUNDEN'); return; }
+    if (leitung && leitung.open) return;                                // nur der Vermittler ist weg, das Rennen läuft weiter
+    peer = null; try { p.destroy(); } catch (x) { /* schon weg */ } nochmal('KEINE VERBINDUNG');
+  });
+  p.on('disconnected', () => setTimeout(() => { if (p === peer && !p.destroyed && p.disconnected) p.reconnect(); }, 1500));
+}
+function nochmal(text) {
+  clearTimeout(uhr); clearTimeout(frist); stand = null; zeige('verbinden'); melde(text);
+  uhr = setTimeout(verbinden, Math.min(5000, 700 * ++versuch));
+}
+$('codeok').onclick = () => {
+  raum = $('code').value.replace(/\D/g, '').slice(0, 4); $('code').blur();
+  const u = new URL(location.href); u.searchParams.set('raum', raum); history.replaceState(null, '', u); versuch = 0; verbinden();
+};
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('codeok').click(); });
+
+/* ---------- Nachrichten vom großen Bildschirm ---------- */
+let warteUhr = 0;
+function empfange(t) {
+  let m; try { m = JSON.parse(t); } catch (f) { return; }
+  zuletzt = Date.now();
+  if (m.t === 'nochmal') { hallo(); return; }
+  if (m.t === 'willkommen') { figuren = m.figuren; baueFiguren(); return; }
+  if (m.t === 'warte') {
+    stand = null; zeige('verbinden'); clearTimeout(warteUhr);
+    if (m.grund === 'alt') { melde('NEUE VERSION, LÄDT …'); warteUhr = setTimeout(() => location.reload(), 3000); return; }
+    melde(m.grund === 'voll' ? 'ALLE PLÄTZE VOLL' : 'RENNEN LÄUFT NOCH'); warteUhr = setTimeout(hallo, 2000); return;
+  }
+  if (m.t === 'stand') { const alt = stand; stand = m; zeichne(alt || {}); }
+}
+function baueFiguren() {
+  $('figuren').replaceChildren(...figuren.map((n, i) => {
+    const d = document.createElement('div'), b = document.createElement('img'); d.className = 'figur'; d.dataset.i = i;
+    b.src = 'figur_' + i + '.png'; b.alt = ''; d.append(b, n); return d;
+  }));
+}
+function zeichne(alt) {
+  const m = stand, faehrt = m.phase === 'vorspann' || m.phase === 'countdown' || m.phase === 'rennen' || m.phase === 'ziel';
+  if (m.phase !== alt.phase) {
+    if (m.phase === 'lobby') zeige('waehlen');
+    else if (faehrt) { zeige('pad'); wachBleiben(); drehen(); }
+    else if (m.phase === 'ergebnis') zeige('ergebnis');
+    else { zeige('verbinden'); melde('GLEICH GEHT ES WEITER'); }
+    if (m.phase === 'rennen') zittern(60);
+  }
+  for (const d of $('figuren').children) { const i = +d.dataset.i; d.classList.toggle('meine', i === m.figur); d.classList.toggle('belegt', m.belegt.includes(i)); }
+  for (const id of ['bereit', 'nochmal']) $(id).classList.toggle('an', !m.bereit);
+  $('bereit').textContent = m.bereit ? 'BEREIT ✓' : 'BEREIT'; $('nochmal').textContent = m.bereit ? 'BEREIT ✓' : 'NOCHMAL';
+  if (m.platz === undefined) return;
+  if (m.figur !== alt.figur || !$('ich').src) $('ich').src = 'figur_' + m.figur + '.png';
+  $('ichname').textContent = m.name; $('leiste').style.background = 'linear-gradient(90deg,' + m.farbe + ',transparent 70%)';
+  $('platz').textContent = m.platz + '.'; $('runde').textContent = 'RUNDE ' + m.runde + '/' + m.runden; $('endplatz').textContent = m.platz + '. PLATZ';
+  const it = $('t-item'), voll = m.dreht || m.item > 0; it.classList.toggle('dreht', !!m.dreht); it.classList.toggle('voll', !!voll);
+  it.firstElementChild.textContent = m.dreht ? '🎲' : m.item > 0 ? ITEMS[m.item] + (m.zahl > 1 ? '×' + m.zahl : '') : 'ITEM';
+  if (m.treffer && !alt.treffer) { zittern([80, 40, 80]); $('blitz').style.opacity = .4; setTimeout(() => { $('blitz').style.opacity = 0; }, 130); }
+  if (m.item > 0 && !m.dreht && alt.dreht) zittern(25);
+  const a = m.phase === 'ziel' ? m.platz + '. PLATZ' : ''; $('ansage').textContent = a; $('ansage').classList.toggle('weg', !a);
+}
+
+/* ---------- Figur wählen ---------- */
+$('figuren').addEventListener('click', e => {
+  const d = e.target.closest('.figur'); if (!d || d.classList.contains('belegt')) return;
+  wunsch = d.dataset.i; merken('figur', wunsch); sende('figur|' + wunsch); zittern(15);
+});
+$('name').addEventListener('input', () => { name = $('name').value.replace(/[|\n\t]/g, '').trim().slice(0, 10); merken('name', name); });
+$('name').addEventListener('change', () => sende('name|' + name));
+$('name').addEventListener('keydown', e => { if (e.key === 'Enter') $('name').blur(); });
+$('bereit').onclick = $('nochmal').onclick = () => { $('name').blur(); vollbild(); sende('bereit|' + (stand && stand.bereit ? 0 : 1)); zittern(20); };
+
+/* ---------- Tasten (mehrere Finger gleichzeitig, zwischen links und rechts darf der Finger rutschen) ---------- */
+const finger = new Map(); let items = 0, neigt = false, neigung = 0;
+const gedrueckt = t => { for (const f of finger.values()) if (f === t) return true; return false; };
+const tasteBei = e => { const d = document.elementFromPoint(e.clientX, e.clientY), k = d && d.closest('.taste'); return k ? k.dataset.t : null; };
+function faerben() { for (const k of document.querySelectorAll('.taste')) k.classList.toggle('an', gedrueckt(k.dataset.t)); eingabe(); }
+$('tasten').addEventListener('pointerdown', e => {
+  e.preventDefault(); const t = tasteBei(e); if (!t) return;
+  if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+  finger.set(e.pointerId, t); if (t === 'item') { items = (items + 1) % 1000; zittern(20); } faerben();
+});
+addEventListener('pointermove', e => {
+  const alt = finger.get(e.pointerId); if (alt !== 'links' && alt !== 'rechts') return;
+  const t = tasteBei(e); if ((t === 'links' || t === 'rechts') && t !== alt) { finger.set(e.pointerId, t); faerben(); }
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (finger.delete(e.pointerId)) faerben(); });
+function loslassen() { finger.clear(); faerben(); }
+addEventListener('contextmenu', e => e.preventDefault());
+
+let letzte = '', letzteZeit = 0;
+function eingabe(sicher) {
+  if (!stand) return;
+  const l = neigt ? neigung : (gedrueckt('rechts') ? 1 : 0) - (gedrueckt('links') ? 1 : 0);
+  const t = 'ein|' + Math.round(l * 100) + '|' + ((gedrueckt('stop') ? 1 : 0) + (gedrueckt('drift') ? 2 : 0)) + '|' + items;
+  if (!sicher && t === letzte) return;
+  letzte = t; letzteZeit = Date.now(); sende(t);
+}
+setInterval(() => eingabe(Date.now() - letzteZeit > 240), 33);          // Änderungen sofort, sonst viermal pro Sekunde als Lebenszeichen
+
+/* ---------- Neigen ---------- */
+let gedreht = false;
+function neigenSetzen(an) { neigt = an; neigung = 0; $('neigenan').classList.toggle('an', an); $('neigen').classList.toggle('weg', !an); $('t-links').classList.toggle('weg', an); $('t-rechts').classList.toggle('weg', an); }
+$('neigenan').onclick = async () => {
+  if (neigt) { neigenSetzen(false); return; }
+  const D = window.DeviceOrientationEvent; if (!D) return;
+  if (D.requestPermission) { try { if (await D.requestPermission() !== 'granted') return; } catch (f) { return; } }
+  neigenSetzen(true);
+};
+addEventListener('deviceorientation', e => {
+  if (!neigt || e.beta === null) return;
+  // Hochformat mit gedrehtem Feld wird wie Querformat (90 Grad) gehalten
+  const w = gedreht ? 90 : (screen.orientation ? screen.orientation.angle : window.orientation || 0);
+  let v = (w === 90 ? e.beta : w === 270 || w === -90 ? -e.beta : e.gamma) / 28; if (Math.abs(v) < 0.12) v = 0;
+  neigung = Math.max(-1, Math.min(1, v)); $('punkt').style.left = 50 + neigung * 42 + '%';
+});
+
+/* ---------- Bildschirm ---------- */
+function drehen() {
+  const b = innerWidth, h = innerHeight, p = $('pad').style; gedreht = h > b;
+  p.width = (gedreht ? h : b) + 'px'; p.height = (gedreht ? b : h) + 'px'; p.transform = gedreht ? 'translateX(' + b + 'px) rotate(90deg)' : 'none';
+}
+addEventListener('resize', drehen); drehen();
+let wach = null;
+async function wachBleiben() { try { if (navigator.wakeLock && !wach) { wach = await navigator.wakeLock.request('screen'); wach.addEventListener('release', () => { wach = null; }); } } catch (f) { /* geht nicht überall */ } }
+function vollbild() {
+  const d = document.documentElement; wachBleiben();
+  if (document.fullscreenElement || !d.requestFullscreen) return;
+  d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {})).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') { loslassen(); return; }
+  if (stand) wachBleiben(); if (!leitung || !leitung.open) { versuch = 0; verbinden(); }
+});
+addEventListener('pagehide', () => sende('weg'));
+verbinden();
+</script>
+</body>
+</html>
