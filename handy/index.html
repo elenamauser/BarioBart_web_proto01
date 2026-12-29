@@ -45,15 +45,25 @@
            box-shadow: 0 0 14px rgba(95,243,255,.4), inset 0 0 14px rgba(95,243,255,.15); }
   .taste.an { background: #1d3fd6; box-shadow: 0 0 26px rgba(95,243,255,.9); }
   .taste svg { width: 45%; max-height: 40%; fill: #fff; }
-  #t-links { grid-area: 1 / 1 / 3 / 2; } #t-rechts { grid-area: 1 / 2 / 3 / 3; }
-  #neigen { grid-area: 1 / 1 / 3 / 3; display: grid; place-items: center; border: 4px dashed #3a4290; border-radius: 22px; }
+  /* links Joystick (er entsteht da, wo der Daumen aufsetzt), beim Neigen stattdessen STOP und GAS */
+  #stick { grid-area: 1 / 1 / 3 / 3; position: relative; border: 4px dashed #3a4290; border-radius: 22px; }
+  #ring, #knauf { position: absolute; border-radius: 50%; pointer-events: none; }
+  #ring { width: 176px; height: 176px; margin: -88px 0 0 -88px; left: 50%; top: 50%; border: 4px solid #5ff3ff; background: rgba(29,63,214,.2); opacity: .55; }
+  #ring::before { content: '▲'; position: absolute; left: 0; right: 0; top: 4px; text-align: center; font: 22px Arial, sans-serif; opacity: .8; }
+  #ring::after { content: '▼'; position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 22px Arial, sans-serif; opacity: .8; }
+  #knauf { width: 84px; height: 84px; margin: -42px 0 0 -42px; left: 50%; top: 50%; background: #ff3ea5; border: 4px solid #ffd23a; }
+  #stick.an #ring { opacity: 1; }
+  #neigen { grid-area: 1 / 1 / 2 / 3; display: grid; place-items: center; border: 4px dashed #3a4290; border-radius: 22px; }
+  #tasten.neigt { grid-template-rows: 60px 1fr; }
   #balken { width: 80%; height: 16px; border-radius: 8px; background: #26305a; position: relative; }
   #punkt { position: absolute; top: -8px; left: 50%; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #ff3ea5; }
   #t-drift { grid-area: 1 / 3 / 3 / 4; border-color: #ff3ea5; } #t-drift.an { background: #ff3ea5; }
-  #t-item { grid-area: 1 / 4 / 2 / 5; border-color: #ffd23a; } #t-item.an { background: #b88a00; }
+  #t-item { grid-area: 1 / 4 / 3 / 5; border-color: #ffd23a; } #t-item.an { background: #b88a00; }
   #t-item.dreht span { animation: wackeln .12s infinite alternate; }
   #t-item.voll span { font-size: 54px; line-height: 1; }
-  #t-stop { grid-area: 2 / 4 / 3 / 5; font-size: 26px; }
+  #t-item.haelt::after { content: '🛡️'; font-size: 40px; line-height: 1; } #t-item.haelt { align-content: center; }
+  #t-drift.sprung { border-color: #ffd23a; box-shadow: 0 0 26px rgba(255,210,58,.9); }
+  #t-stop { grid-area: 2 / 1 / 3 / 2; font-size: 28px; } #t-gas { grid-area: 2 / 2 / 3 / 3; }
   @keyframes wackeln { from { transform: rotate(-9deg) } to { transform: scale(1.12) rotate(9deg) } }
   #ansage { position: absolute; inset: 0; display: grid; place-items: center; font-size: 70px; text-shadow: 4px 4px 0 #1d3fd6; pointer-events: none; background: rgba(10,11,38,.55); }
   #blitz { position: fixed; inset: 0; background: #ff4b4b; opacity: 0; pointer-events: none; transition: opacity .3s; }
@@ -76,12 +86,12 @@
 <div id="pad" class="weg">
   <div id="leiste"><img id="ich" alt=""><span id="ichname"></span><span class="rechts"><span id="runde"></span><span id="platz"></span></span></div>
   <div id="tasten">
-    <div class="taste" id="t-links" data-t="links"><svg viewBox="0 0 10 10"><path d="M9 0v10L0 5z"/></svg></div>
-    <div class="taste" id="t-rechts" data-t="rechts"><svg viewBox="0 0 10 10"><path d="M1 0v10l9-5z"/></svg></div>
+    <div id="stick"><div id="ring"></div><div id="knauf"></div></div>
     <div id="neigen" class="weg"><div id="balken"><div id="punkt"></div></div></div>
     <div class="taste" id="t-drift" data-t="drift">DRIFT</div>
     <div class="taste" id="t-item" data-t="item"><span>ITEM</span></div>
-    <div class="taste" id="t-stop" data-t="stop">STOP</div>
+    <div class="taste weg" id="t-stop" data-t="stop">STOP</div>
+    <div class="taste weg" id="t-gas" data-t="gas">GAS</div>
   </div>
   <div id="ansage" class="weg"></div>
 </div>
@@ -96,7 +106,7 @@
 <script>document.write('<script src="peerjs.min.js' + location.search.replace(/[?&]raum=[^&]*/, '') + '"><\/script>');</script>
 <script>
 "use strict";
-const VERSION = 1, VORNE = 'bariobart-party-';        // müssen zu Party.cs und host.js passen
+const VERSION = 2, VORNE = 'bariobart-party-';        // müssen zu Party.cs und host.js passen
 const ITEMS = ['', '🍫', '🥜', '💩', '🌲', '⛈️'];      // Reihenfolge wie ItemType: Riegel, TrailMix, Kuhfladen, Zapfen, Wolke
 const $ = id => document.getElementById(id);
 const merken = (k, v) => { try { localStorage.setItem('bario_' + k, v); } catch (f) { /* privates Fenster */ } };
@@ -191,6 +201,7 @@ function zeichne(alt) {
   const it = $('t-item'), voll = m.dreht || m.item > 0; it.classList.toggle('dreht', !!m.dreht); it.classList.toggle('voll', !!voll);
   it.firstElementChild.textContent = m.dreht ? '🎲' : m.item > 0 ? ITEMS[m.item] + (m.zahl > 1 ? '×' + m.zahl : '') : 'ITEM';
   if (m.treffer && !alt.treffer) { zittern([80, 40, 80]); $('blitz').style.opacity = .4; setTimeout(() => { $('blitz').style.opacity = 0; }, 130); }
+  it.classList.toggle('haelt', !!m.haelt); $('t-drift').classList.toggle('sprung', !!m.sprung); $('t-drift').textContent = m.sprung ? 'SPRUNG' : 'DRIFT';
   if (m.item > 0 && !m.dreht && alt.dreht) zittern(25);
   const a = m.phase === 'ziel' ? m.platz + '. PLATZ' : ''; $('ansage').textContent = a; $('ansage').classList.toggle('weg', !a);
 }
@@ -205,49 +216,90 @@ $('name').addEventListener('change', () => sende('name|' + name));
 $('name').addEventListener('keydown', e => { if (e.key === 'Enter') $('name').blur(); });
 $('bereit').onclick = $('nochmal').onclick = () => { $('name').blur(); vollbild(); sende('bereit|' + (stand && stand.bereit ? 0 : 1)); zittern(20); };
 
-/* ---------- Tasten (mehrere Finger gleichzeitig, zwischen links und rechts darf der Finger rutschen) ---------- */
-const finger = new Map(); let items = 0, neigt = false, neigung = 0;
+/* ---------- Joystick und Tasten (mehrere Finger gleichzeitig) ---------- */
+const finger = new Map(), WEG = 62; let items = 0, spruenge = 0, neigt = false, neigung = 0, kippen = 0;
+let daumen = null, sx = 0, sy = 0;          // Joystick: wo der Daumen aufgesetzt hat, Ausschlag -1 bis 1 (sx nach rechts, sy nach vorn)
 const gedrueckt = t => { for (const f of finger.values()) if (f === t) return true; return false; };
 const tasteBei = e => { const d = document.elementFromPoint(e.clientX, e.clientY), k = d && d.closest('.taste'); return k ? k.dataset.t : null; };
 function faerben() { for (const k of document.querySelectorAll('.taste')) k.classList.toggle('an', gedrueckt(k.dataset.t)); eingabe(); }
+const aufFeld = (x, y) => gedreht ? [y, innerWidth - x] : [x, y];         // Bildschirmpunkt in das (im Hochformat gedrehte) Feld
+function stickMalen() {
+  const an = !!daumen, r = $('ring').style, k = $('knauf').style; $('stick').classList.toggle('an', an);
+  r.left = an ? daumen.fx + 'px' : ''; r.top = an ? daumen.fy + 'px' : '';
+  k.left = an ? daumen.fx + sx * WEG + 'px' : ''; k.top = an ? daumen.fy - sy * WEG + 'px' : '';
+}
 $('tasten').addEventListener('pointerdown', e => {
-  e.preventDefault(); const t = tasteBei(e); if (!t) return;
+  e.preventDefault();
   if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId);
+  if (e.target.closest('#stick')) {
+    if (daumen) return; const [x, y] = aufFeld(e.clientX, e.clientY), f = $('stick');
+    daumen = { id: e.pointerId, x, y, fx: x - f.offsetLeft - f.clientLeft, fy: y - f.offsetTop - f.clientTop }; sx = sy = 0; stickMalen(); eingabe(); return;
+  }
+  const t = tasteBei(e); if (!t) return;
   finger.set(e.pointerId, t); if (t === 'item') { items = (items + 1) % 1000; zittern(20); } faerben();
 });
 addEventListener('pointermove', e => {
-  const alt = finger.get(e.pointerId); if (alt !== 'links' && alt !== 'rechts') return;
-  const t = tasteBei(e); if ((t === 'links' || t === 'rechts') && t !== alt) { finger.set(e.pointerId, t); faerben(); }
+  if (daumen && e.pointerId === daumen.id) {
+    const [x, y] = aufFeld(e.clientX, e.clientY); let dx = (x - daumen.x) / WEG, dy = (daumen.y - y) / WEG; const l = Math.hypot(dx, dy);
+    if (l > 1) { dx /= l; dy /= l; } sx = dx; sy = dy; stickMalen(); return;                  // geschickt wird im Takt von eingabe()
+  }
+  const alt = finger.get(e.pointerId); if (alt !== 'gas' && alt !== 'stop') return;           // zwischen GAS und STOP darf der Daumen rutschen
+  const t = tasteBei(e); if ((t === 'gas' || t === 'stop') && t !== alt) { finger.set(e.pointerId, t); faerben(); }
 });
-for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (finger.delete(e.pointerId)) faerben(); });
-function loslassen() { finger.clear(); faerben(); }
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => {
+  if (daumen && e.pointerId === daumen.id) { daumen = null; sx = sy = 0; stickMalen(); eingabe(); return; }
+  if (finger.delete(e.pointerId)) faerben();
+});
+function loslassen() { finger.clear(); daumen = null; sx = sy = 0; stickMalen(); faerben(); }
 addEventListener('contextmenu', e => e.preventDefault());
 
+// ein|x|y|Tasten|Zähler Item|Zähler Springen (siehe Party.Spieler.Eingabe)
 let letzte = '', letzteZeit = 0;
 function eingabe(sicher) {
   if (!stand) return;
-  const l = neigt ? neigung : (gedrueckt('rechts') ? 1 : 0) - (gedrueckt('links') ? 1 : 0);
-  const t = 'ein|' + Math.round(l * 100) + '|' + ((gedrueckt('stop') ? 1 : 0) + (gedrueckt('drift') ? 2 : 0)) + '|' + items;
+  const k = (gedrueckt('stop') ? 1 : 0) + (gedrueckt('drift') ? 2 : 0) + (gedrueckt('item') ? 4 : 0) + (gedrueckt('gas') ? 8 : 0) + (neigt ? 16 : 0);
+  const t = ['ein', Math.round((neigt ? neigung : sx) * 100), Math.round((neigt ? kippen : sy) * 100), k, items, spruenge].join('|');
   if (!sicher && t === letzte) return;
   letzte = t; letzteZeit = Date.now(); sende(t);
 }
 setInterval(() => eingabe(Date.now() - letzteZeit > 240), 33);          // Änderungen sofort, sonst viermal pro Sekunde als Lebenszeichen
 
-/* ---------- Neigen ---------- */
-let gedreht = false;
-function neigenSetzen(an) { neigt = an; neigung = 0; $('neigenan').classList.toggle('an', an); $('neigen').classList.toggle('weg', !an); $('t-links').classList.toggle('weg', an); $('t-rechts').classList.toggle('weg', an); }
+/* ---------- Neigen: lenken, im Flug vor und zurück kippen, hochziehen = springen ---------- */
+let gedreht = false, mitte = null, kippZeit = 0, sprungZeit = 0;
+function neigenSetzen(an) {
+  neigt = an; neigung = kippen = 0; mitte = null; loslassen(); $('neigenan').classList.toggle('an', an); $('tasten').classList.toggle('neigt', an);
+  $('stick').classList.toggle('weg', an); for (const id of ['neigen', 't-gas', 't-stop']) $(id).classList.toggle('weg', !an);
+}
 $('neigenan').onclick = async () => {
   if (neigt) { neigenSetzen(false); return; }
-  const D = window.DeviceOrientationEvent; if (!D) return;
-  if (D.requestPermission) { try { if (await D.requestPermission() !== 'granted') return; } catch (f) { return; } }
+  if (!window.DeviceOrientationEvent) return;
+  // iPhone fragt nach, für beide Sensoren im selben Tippen
+  const frage = D => D && D.requestPermission ? D.requestPermission() : Promise.resolve('granted');
+  try { const a = await Promise.all([frage(window.DeviceOrientationEvent), frage(window.DeviceMotionEvent).catch(() => '')]); if (a[0] !== 'granted') return; } catch (f) { return; }
   neigenSetzen(true);
 };
+const begrenzt = v => Math.max(-1, Math.min(1, v));
 addEventListener('deviceorientation', e => {
   if (!neigt || e.beta === null) return;
   // Hochformat mit gedrehtem Feld wird wie Querformat (90 Grad) gehalten
   const w = gedreht ? 90 : (screen.orientation ? screen.orientation.angle : window.orientation || 0);
   let v = (w === 90 ? e.beta : w === 270 || w === -90 ? -e.beta : e.gamma) / 28; if (Math.abs(v) < 0.12) v = 0;
-  neigung = Math.max(-1, Math.min(1, v)); $('punkt').style.left = 50 + neigung * 42 + '%';
+  neigung = begrenzt(v); $('punkt').style.left = 50 + neigung * 42 + '%';
+  // Kippwinkel des Bildschirms: 0 = liegt flach, 90 = steht aufrecht
+  const g = Math.PI / 180, b = e.beta * g, c = e.gamma * g, ux = -Math.cos(b) * Math.sin(c), uy = Math.sin(b), uz = Math.cos(b) * Math.cos(c);
+  const auf = w === 90 ? ux : w === 270 || w === -90 ? -ux : uy, grad = Math.atan2(auf, uz) / g, jetzt = Date.now();
+  // Mitte ist, wie man das Handy gerade hält. Sie wandert langsam mit, nur im Flug bleibt sie stehen
+  let ab = mitte === null ? 0 : grad - mitte; if (ab > 180) ab -= 360; else if (ab < -180) ab += 360;
+  if (mitte === null) mitte = grad; else if (!(stand && stand.flug)) mitte += ab * Math.min(1, (jetzt - kippZeit) / 1500);
+  kippZeit = jetzt; const h = -ab / 25; kippen = Math.abs(h) < 0.15 ? 0 : begrenzt(h);
+});
+addEventListener('devicemotion', e => {
+  if (!neigt || !stand || stand.phase !== 'rennen') return;
+  const a = e.acceleration, s = e.accelerationIncludingGravity; if (!a || !s || a.x === null || s.x === null) return;
+  // Ruck gegen die Schwerkraft. iPhone und Android zählen mit umgekehrtem Vorzeichen, hier hebt sich das auf
+  const x = s.x - a.x, y = s.y - a.y, z = s.z - a.z, l = Math.hypot(x, y, z); if (l < 4) return;
+  const ruck = (a.x * x + a.y * y + a.z * z) / l, jetzt = Date.now();
+  if (ruck > 7 && jetzt - sprungZeit > 600) { sprungZeit = jetzt; spruenge = (spruenge + 1) % 1000; eingabe(); }
 });
 
 /* ---------- Bildschirm ---------- */
