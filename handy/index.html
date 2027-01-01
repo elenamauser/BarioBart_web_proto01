@@ -107,7 +107,7 @@
 <script>
 "use strict";
 const VERSION = 2, VORNE = 'bariobart-party-';        // müssen zu Party.cs und host.js passen
-const ITEMS = ['', '🍫', '🥜', '💩', '🌲', '⛈️'];      // Reihenfolge wie ItemType: Riegel, TrailMix, Kuhfladen, Zapfen, Wolke
+const ITEMS = ['', '🍄', '🍄', '🍌', '🔷', '🎯', '☄️', '💣', '⭐', '⚡', '🚀'];      // Reihenfolge wie ItemType in ItemWerte.cs
 const $ = id => document.getElementById(id);
 const merken = (k, v) => { try { localStorage.setItem('bario_' + k, v); } catch (f) { /* privates Fenster */ } };
 const gemerkt = k => { try { return localStorage.getItem('bario_' + k) || ''; } catch (f) { return ''; } };
